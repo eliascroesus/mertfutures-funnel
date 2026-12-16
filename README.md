@@ -1,34 +1,30 @@
 # MertFutures funnel
 
-NQ & ES order flow funnel for Mert ([@mertfutures](https://www.instagram.com/mertfutures/)), built the same way as the
-Jean Ivan funnel (black and purple instead of black and gold). Each page is the `index.html` in its own folder. They
-share `assets/site/style.css` (the design) and `assets/site/funnel.js` (the behaviour, with its settings in `CONFIG`
-at the top):
+NQ & ES order flow funnel for Mert ([@mertfutures](https://www.instagram.com/mertfutures/)) on mertfutures.com. The
+live pages use the Andersen funnel's light design with its orange colours (`assets/v2/style.css`) and share
+`assets/site/funnel.js` (behaviour, settings in `CONFIG` at the top). Each page is the `index.html` in its own folder.
 
-1. **Opt-in** (`/discord`; the bare domain `/` now redirects to `/apply`, change it in `vercel.json`): the headline, a white "Join The FREE Discord" form,
-   then "What You Get Inside" the Discord.
-2. **Page 2, A/B tested.** Each new opt-in is sent to one of two versions at random (50/50, `abSplitApply` in
-   `CONFIG`) and keeps it if they come back. Add `?v=1` or `?v=2` to a link to see a specific one. Both start with the
-   VSL (autoplays muted behind a "Click To Unmute" box), and people who just joined get a short purple confetti burst:
-   - **`/apply`** (V1): the application one question at a time under the video (Jean Ivan's questions, with an emoji
-     "where do you want to be" question; name, email and Instagram come last), then Mert's NeetoCal calendar.
-   - **`/apply-2`** (V2, iClose style): a short form beside the calendar, which stays blurred and locked until every
-     answer is in.
+## Pages
 
-   Investment answers in `CONFIG.disqualify` ("Under $1,000", "don't have the resources") get the free Discord
-   instead of the calendar. Visitors who didn't opt in first give name, email and phone too.
-3. **Booked** (`/booked`): "Your call is NOT confirmed yet", Step #1 the thank-you video, Step #2 "Confirm Your Call
-   Now" (reply "Yes" to the email, reply to the text, add it to Google / Apple / Outlook calendar), Step #3 the FAQ
-   videos, then "Inside Order Flow Elite".
+| Address | What it is |
+| --- | --- |
+| `/` | Redirects to `/apply` |
+| `/discord` | Opt-in: "Join The Free Discord & Trade With Me Live", the form, and Mert's four YouTube videos |
+| `/apply` | "Before You Join… Watch This Video": the VSL, then the application one question at a time (contact details and phone last), then the NeetoCal calendar |
+| `/booked` | After booking: "Your Call Is NOT Confirmed Yet", the thank-you video, confirm-your-call steps, the FAQ videos |
+| `/not-qualified` | "Don't have the resources" answers land here: free YouTube training and the free Discord |
+| `/privacy` | Privacy Policy |
+| `/terms` | Terms of Service (includes the no-guarantee and risk sections) |
+| `/admin` | Analytics dashboard (needs the Upstash database and `ADMIN_PASSWORD` on Vercel) |
+| `/go/<name>` | Tracked short links, made in /admin |
+| `/academy` | Redirects to the free Discord invite (old DM links) |
+| `/apply-2`, `/v2/…`, `/disclaimer` | Old addresses: redirect to `/apply`, the matching main page, and `/terms` |
 
-Every page ends with the same footer as Jean Ivan's: **Privacy Policy** (`/privacy`), **Terms of Service** (`/terms`),
-a Contact link, the earnings and trading-risk disclaimer and the
-"not part of Facebook / Instagram / Meta" line. The legal pages are Jean Ivan's, rewritten for Mert and MertFutures
-(styled by `assets/legal.css`).
+Their rows in the sheet show **V2 Design** in the Version column; older rows show V1 or V2.
 
-There are no results on the pages yet: the results sections stay hidden until `PROOF` in `funnel.js` has entries
-(images in `assets/mert/proof/`, upload steps in `assets/mert/testimonials/README.md`). Jean Ivan's "Meet Jean"
-story section is replaced by cards about the Discord and the mentorship; send Mert's story and photos to add one.
+**Archived:** the earlier black-and-purple pages (`/discord`, `/apply`, `/apply-2`, `/booked`) are kept in
+`archive/purple-v1/`. They're not on the website (`.vercelignore`); to bring one back, move its folder back to the repo root
+(they still use `assets/site/style.css` and `funnel.js`).
 
 ## Before it goes live
 

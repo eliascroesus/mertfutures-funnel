@@ -70,8 +70,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const PAGE = document.body.dataset.page;
-// The /v2 pages (Andersen funnel design): they link to each other, have no /apply-2 split, and their rows show
-// "V2 Design" in the sheet's Version column.
+// Pages in the Andersen funnel design (data-design="v2", now the main /discord, /apply and /booked): no /apply-2
+// split, and their rows show "V2 Design" in the sheet's Version column (older rows show V1 / V2).
 const IS_V2 = document.body.dataset.design === "v2";
 const V2_PAGES = ["discord", "apply", "booked"];
 // Analytics for /admin (assets/track.js). If that file didn't load, these do nothing and the page works as usual.
@@ -108,7 +108,7 @@ const tracking = (() => {
 function go(page) {
   const q = new URLSearchParams(location.search);
   if (q.get("v") === "reset") q.delete("v");
-  location.href = (IS_V2 && V2_PAGES.includes(page) ? "/v2" : "") + CONFIG.pages[page] + (q.toString() ? "?" + q : "");
+  location.href = (location.pathname.startsWith("/v2/") && V2_PAGES.includes(page) ? "/v2" : "") + CONFIG.pages[page] + (q.toString() ? "?" + q : "");
 }
 
 // Which page 2 this visitor gets ("apply" or "apply2"): picked once at random, then remembered.

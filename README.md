@@ -22,7 +22,7 @@ at the top):
    videos, then "Inside Order Flow Elite".
 
 Every page ends with the same footer as Jean Ivan's: **Privacy Policy** (`/privacy`), **Terms of Service** (`/terms`),
-**Earnings & Risk Disclaimer** (`/disclaimer`), a Contact link, the earnings and trading-risk disclaimer and the
+a Contact link, the earnings and trading-risk disclaimer and the
 "not part of Facebook / Instagram / Meta" line. The legal pages are Jean Ivan's, rewritten for Mert and MertFutures
 (styled by `assets/legal.css`).
 

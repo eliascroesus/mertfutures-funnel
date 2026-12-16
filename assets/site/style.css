@@ -557,3 +557,10 @@ footer { background: transparent; }
 .cc-none { padding: 14px; color: #888; font-size: 14px; }
 .v2-sheet .cc-btn { background: #f6f6f8; border-color: #e4e4e8; color: #0a0a0a; min-height: 54px; }
 .booker__form .cc-btn { min-height: 50px; }
+
+/* ---------- Consent line under the forms ---------- */
+.form-note { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: #6b6b6b; text-align: center; }
+.form-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.q__consent { margin-top: 12px; font-size: 11.5px; line-height: 1.5; color: #8a8a8a; text-align: left; }
+.q__consent a { color: inherit; }
+.form-note--left { text-align: left; }

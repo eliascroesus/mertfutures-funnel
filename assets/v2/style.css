@@ -882,3 +882,4 @@ body[data-theme="light"] .vp__big, body[data-theme="light"] .vp__replay i { back
   .q__help { font-size: 13px; }
   .q__opt { font-size: 14px; padding: 12px; gap: 10px; }
 }
+.form-note--left { text-align: left; }

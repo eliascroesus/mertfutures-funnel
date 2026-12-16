@@ -499,7 +499,7 @@ if (PAGE === "apply") {
       : q.type === "long"
         ? `<textarea class="input" id="${id}" name="${q.key}" placeholder="${esc(q.placeholder || "")}"></textarea>${ok}`
         : q.type === "phone"
-          ? `<div class="phone"><select class="select" name="cc" aria-label="Country">${COUNTRY_OPTIONS}</select><input class="input" id="${id}" name="phone" type="tel" autocomplete="tel-national" placeholder="${esc(q.placeholder)}"></div>${ok}`
+          ? `<div class="phone"><select class="select" name="cc" aria-label="Country">${COUNTRY_OPTIONS}</select><input class="input" id="${id}" name="phone" type="tel" autocomplete="tel-national" placeholder="${esc(q.placeholder)}"></div>${ok}<p class="q__consent">By continuing, you agree to receive emails, calls and texts (incl. automated) from MertFutures about your application and our programs. Consent is not a condition of purchase. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. 18+ only. <a href="/privacy" target="_blank">Privacy</a> · <a href="/terms" target="_blank">Terms</a></p>`
           : `<input class="input" id="${id}" name="${q.key}" type="${q.type === "email" ? "email" : "text"}" placeholder="${esc(q.placeholder || "")}"${q.autocomplete ? ` autocomplete="${q.autocomplete}"` : ' autocomplete="off"'}>${ok}`;
     return `<div class="q" data-i="${i}" hidden><label class="q__title" id="${id}-t" for="${id}">${esc(q.title)}</label>${q.help ? `<p class="q__help">${esc(q.help)}</p>` : ""}${field}<p class="q__err" hidden></p></div>`;
   }).join("");

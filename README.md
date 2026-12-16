@@ -77,8 +77,8 @@ favicon and touch icon: white M on black with a purple bar).
 
 ## /v2: the Andersen funnel design
 
-`/v2/discord`, `/v2/apply` and `/v2/booked` are the same funnel in the Andersen funnel's light design (white with a faint
-grid, purple instead of orange): a "5 spots left" pill, "Before You Join… Watch This Video", a "See If I Qualify"
+`/v2/discord`, `/v2/apply` and `/v2/booked` are the same funnel in the Andersen funnel's light design and orange colours (white with a
+faint grid): a "5 spots left" pill, "Before You Join… Watch This Video", a "See If I Qualify"
 button under the VSL and "Apply Now: Only 5 Spots Left". They share `assets/site/funnel.js` with the main pages and
 use `assets/v2/style.css`. They link to each other (no `/apply-2` split), and their rows show **V2 Design** in the
 sheet's Version column so the two designs can be compared. They're marked `noindex`.

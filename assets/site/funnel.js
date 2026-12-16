@@ -70,6 +70,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const PAGE = document.body.dataset.page;
+// The /v2 pages (Andersen funnel design): they link to each other, have no /apply-2 split, and their rows show
+// "V2 Design" in the sheet's Version column.
+const IS_V2 = document.body.dataset.design === "v2";
+const V2_PAGES = ["discord", "apply", "booked"];
 // Analytics for /admin (assets/track.js). If that file didn't load, these do nothing and the page works as usual.
 const analytics = window.rt || { start() {}, set() {}, once() {}, hit() {}, flush() {}, label: () => "", video: () => ({ view() {}, time() {}, ended() {} }) };
 
@@ -104,11 +108,12 @@ const tracking = (() => {
 function go(page) {
   const q = new URLSearchParams(location.search);
   if (q.get("v") === "reset") q.delete("v");
-  location.href = CONFIG.pages[page] + (q.toString() ? "?" + q : "");
+  location.href = (IS_V2 && V2_PAGES.includes(page) ? "/v2" : "") + CONFIG.pages[page] + (q.toString() ? "?" + q : "");
 }
 
 // Which page 2 this visitor gets ("apply" or "apply2"): picked once at random, then remembered.
 function abPage() {
+  if (IS_V2) return "apply";
   const v = qs.get("v");
   try { if (v === "reset") localStorage.removeItem("mert_ab_page"); } catch {}
   let page = v === "1" ? "apply" : v === "2" ? "apply2" : "";
@@ -134,7 +139,7 @@ function sendLead(data, type = "optin") {
   if (!CONFIG.leadSheetUrl) return;
   const body = new URLSearchParams({
     ...data,
-    version: data.version || CONFIG.versions[PAGE] || CONFIG.versions.apply,
+    version: IS_V2 ? "V2 Design" : data.version || CONFIG.versions[PAGE] || CONFIG.versions.apply,
     type,
     funnel: document.title,
     page_url: location.href.split("#")[0],
@@ -338,32 +343,61 @@ if (sticky) {
   tick();
 }
 
-/* ---------- Phone box with a country dropdown (rules from /assets/lead-form.js) ---------- */
+/* ---------- Phone box with a searchable country picker (all countries, US first) ---------- */
+// The page keeps its plain <select name="cc"> (so the rest of the code reads form.cc as before); it is hidden and a
+// button + searchable list like "🇺🇸 +1 ▾ → 🔎 search → Ukraine +380" sits on top of it.
 function phoneField(select, input) {
+  if (!select.options.length) select.innerHTML = COUNTRY_OPTIONS;
   const country = () => select.selectedOptions[0]?.dataset.country || "US";
-  const pick = c => { const o = [...select.options].find(o => o.dataset.country === c); if (o) o.selected = true; };
+  const wrap = select.parentElement;
+  wrap.classList.add("phone--picker");
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "cc-btn"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-label", "Country code");
+  const pop = document.createElement("div");
+  pop.className = "cc-pop"; pop.hidden = true;
+  pop.innerHTML = `<div class="cc-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search country" aria-label="Search country" autocomplete="off"></div><ul class="cc-list" role="listbox"></ul>`;
+  select.hidden = true; select.tabIndex = -1;
+  wrap.insertBefore(btn, select); wrap.appendChild(pop);
+  const search = $("input", pop), list = $(".cc-list", pop);
+  const paintBtn = () => { const i = countryInfo(country()); btn.innerHTML = `<span class="cc-flag">${i.flag}</span><span>+${i.code}</span><svg class="cc-caret" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>`; input.placeholder = phoneHint(country()).replace(/^like /, ""); };
+  const paintList = q => {
+    q = (q || "").trim().toLowerCase().replace(/^\+/, "");
+    const rows = COUNTRIES.filter(x => !q || x.name.toLowerCase().includes(q) || x.code.startsWith(q) || x.c.toLowerCase() === q);
+    list.innerHTML = rows.map((x, n) => `${n === TOP_COUNTRIES.length && !q ? '<li class="cc-sep" aria-hidden="true"></li>' : ""}<li role="option" data-c="${x.c}" class="${x.c === country() ? "on" : ""}"><span class="cc-flag">${x.flag}</span><span class="cc-name">${esc(x.name)}</span><span class="cc-code">+${x.code}</span></li>`).join("") || `<li class="cc-none">No country found</li>`;
+  };
+  const pick = c => { const o = [...select.options].find(o => o.dataset.country === c); if (o) { o.selected = true; paintBtn(); } };
+  const openPop = () => { paintList(""); pop.hidden = false; btn.setAttribute("aria-expanded", "true"); search.value = ""; if (matchMedia("(hover: hover)").matches) search.focus(); $(".on", list)?.scrollIntoView({ block: "center" }); };
+  const closePop = () => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", () => pop.hidden ? openPop() : closePop());
+  search.addEventListener("input", () => paintList(search.value));
+  search.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const f = $("li[data-c]", list); if (f) f.click(); } if (e.key === "Escape") { e.stopPropagation(); closePop(); btn.focus(); } });
+  list.addEventListener("click", e => { const li = e.target.closest("li[data-c]"); if (!li) return; pick(li.dataset.c); closePop(); if (input.value.trim()) check(true); input.focus(); });
+  document.addEventListener("click", e => { if (!pop.hidden && !wrap.contains(e.target)) closePop(); });
+
   // → null when empty, else { ok, e164, national, country }. A typed "+44…" switches the country.
   const check = show => {
     const raw = input.value.trim();
     if (!raw) { input.removeAttribute("aria-invalid"); return null; }
     const p = readPhone(raw, country());
-    if (p.country !== country()) pick(p.country);
+    if (p.country && p.country !== country()) pick(p.country);
     if (show) { input.setAttribute("aria-invalid", !p.ok); if (p.ok) input.value = formatPhone(p.national, p.country); }
     return p;
   };
+  // Format as they type, keeping the cursor at the end when they're typing at the end.
+  input.addEventListener("input", e => {
+    const atEnd = input.selectionStart === input.value.length;
+    if (atEnd && e.inputType !== "deleteContentBackward") { const v = formatTyping(input.value, country()); if (v !== input.value) input.value = v; }
+    if (input.getAttribute("aria-invalid") === "true" && check(false)?.ok) input.removeAttribute("aria-invalid");
+  });
   input.addEventListener("blur", () => { if (input.value.trim()) check(true); });
-  input.addEventListener("input", () => { if (input.getAttribute("aria-invalid") === "true" && check(false)?.ok) input.removeAttribute("aria-invalid"); });
-  select.addEventListener("change", () => { if (input.value.trim()) check(true); });
+  select.addEventListener("change", () => { paintBtn(); if (input.value.trim()) check(true); });
+  paintBtn();
   const problem = p => !p ? "Please add your phone number."
-    : !p.ok ? "Please add a valid " + (p.country === "GB" ? "UK" : p.country) + " phone number (" + PHONE_RULES[p.country].hint + ")." : "";
+    : !p.ok ? "Please add a valid " + countryInfo(p.country).name + " phone number (" + phoneHint(p.country) + ")." : "";
   return { check, country, pick, problem };
 }
-// Every country with phone rules (lead-form.js + phone-countries.js): the usual ones first, then A to Z.
-const TOP_COUNTRIES = ["US", "CA", "GB", "AU"];
-const COUNTRY_OPTIONS = [...TOP_COUNTRIES, ...Object.keys(PHONE_RULES).filter(c => !TOP_COUNTRIES.includes(c))
-  .sort((a, b) => ((window.PHONE_NAMES || {})[a] || a).localeCompare((window.PHONE_NAMES || {})[b] || b))]
-  .filter(c => PHONE_RULES[c])
-  .map(c => `<option value="+${PHONE_RULES[c].code}" data-country="${c}">${(window.PHONE_FLAGS || {})[c] || ""} +${PHONE_RULES[c].code} ${esc((window.PHONE_NAMES || {})[c] || c)}</option>`).join("");
+const COUNTRY_OPTIONS = COUNTRIES.map(x => `<option value="+${x.code}" data-country="${x.c}">${x.flag} +${x.code}</option>`).join("");
+const phoneBad = p => p ? "a valid " + countryInfo(p.country).name + " phone number (" + phoneHint(p.country) + ")" : "a phone number";
 
 // Which country the visitor is in, for the phone box: Vercel's IP country (/api/geo), else their time zone, else
 // their browser language. Remembered for 30 days. calls back with a two-letter code, or "" if unsure.
@@ -376,7 +410,7 @@ const TZ_COUNTRY = { "Europe/London": "GB", "Europe/Dublin": "IE", "Europe/Amste
   "Australia/Melbourne": "AU", "Pacific/Auckland": "NZ", "America/Toronto": "CA", "America/Vancouver": "CA", "America/Mexico_City": "MX",
   "America/Sao_Paulo": "BR", "America/Argentina/Buenos_Aires": "AR", "America/Bogota": "CO" };
 function visitorCountry(done) {
-  const ok = c => (c && PHONE_RULES[c] ? c : "");
+  const ok = c => (c && COUNTRIES.some(x => x.c === c) ? c : "");
   const saved = ok(store.get("country"));
   if (saved) return done(saved);
   const guess = () => {
@@ -412,7 +446,7 @@ if (PAGE === "discord") {
     const name = form.name.value, email = form.email.value.trim(), p = phone.check(true);
     const bad = [];
     form.name.setAttribute("aria-invalid", !name); if (!name) bad.push("your name");
-    form.phone.setAttribute("aria-invalid", !p?.ok); if (!p?.ok) bad.push(p ? "a valid " + (p.country === "GB" ? "UK" : p.country) + " phone number (" + PHONE_RULES[p.country].hint + ")" : "a phone number");
+    form.phone.setAttribute("aria-invalid", !p?.ok); if (!p?.ok) bad.push(phoneBad(p));
     form.email.setAttribute("aria-invalid", !emailOk(email)); if (!emailOk(email)) bad.push("a valid email");
     if (bad.length) { err.textContent = "Please add " + bad.join(", ") + "."; err.hidden = false; analytics.once("s:optin_error"); return; }
     err.hidden = true;
@@ -471,7 +505,7 @@ if (PAGE === "apply") {
   }).join("");
   const stepEls = $$(".q", form);
   const phone = phoneField(form.cc, form.elements.phone);
-  if (lead.country && PHONE_RULES[lead.country]) phone.pick(lead.country);
+  if (lead.country && COUNTRIES.some(x => x.c === lead.country)) phone.pick(lead.country);
   else visitorCountry(c => { if (c && !form.elements.phone.value.trim()) phone.pick(c); });
   if (lead.phoneNational) form.elements.phone.value = lead.phoneNational;
   if (lead.name) form.elements.name.value = lead.name;

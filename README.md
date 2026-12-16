@@ -74,3 +74,18 @@ Settings, videos, calendar, questions (`QUESTIONS` for `/apply`; the `/apply-2` 
 `apply-2/index.html`) are in `assets/site/funnel.js`. Copy is in each page's `index.html`. The purple is set by the
 `--accent` colours at the top of `assets/site/style.css`. The logo is `assets/site/mert-logo.png` (also the
 favicon and touch icon: white M on black with a purple bar).
+
+## /v2: the Andersen funnel design
+
+`/v2/discord`, `/v2/apply` and `/v2/booked` are the same funnel in the Andersen funnel's light design (white with a faint
+grid, purple instead of orange): a "5 spots left" pill, "Before You Join… Watch This Video", a "See If I Qualify"
+button under the VSL and "Apply Now: Only 5 Spots Left". They share `assets/site/funnel.js` with the main pages and
+use `assets/v2/style.css`. They link to each other (no `/apply-2` split), and their rows show **V2 Design** in the
+sheet's Version column so the two designs can be compared. They're marked `noindex`.
+
+## Phone box
+
+Every phone box (`/discord`, `/apply`, `/apply-2` and the /v2 pages) uses the Andersen funnel's picker: a searchable
+list of every country (US, Canada, UK, Australia, Germany and UAE first), numbers formatted as they're typed and checked
+with Google's libphonenumber (`assets/phone-lib.js`, `assets/lead-form.js`). It opens on the visitor's country
+(Vercel's IP country via `/api/geo`, else their time zone or browser language).
